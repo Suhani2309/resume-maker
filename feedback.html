@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback Form</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f9f9f9;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(to right, #83024d, #ee992a);
+        }
+
+        /* Header styles */
+        header {
+            background-color: #333;
+            padding: 15px;
+        }
+           nav ul li a {
+           color: white;
+          text-decoration: none;
+          font-size: 1.2rem;
+       }
+
+        nav ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        nav ul li {
+            display: inline;
+            margin-right: 20px;
+        }
+
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+        }
+
+        nav ul li a:hover {
+            text-decoration: underline;
+        }
+
+        /* Feedback Form Section */
+        .feedback-section {
+            max-width: 600px;
+            margin: 50px auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .feedback-section h1 {
+            color: #ca3078;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .feedback-section p {
+            text-align: center;
+            font-size: 1.1em;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: #ca3078;
+            outline: none;
+        }
+
+        /* Ratings Style */
+        .form-group .rating {
+            display: flex;
+            justify-content: space-between;
+            max-width: 200px;
+            margin: 0 auto;
+        }
+
+        .rating input[type="radio"] {
+            display: none;
+        }
+
+        .rating label {
+            font-size: 2em;
+            color: #ccc;
+            cursor: pointer;
+        }
+
+        .rating input[type="radio"]:checked ~ label {
+            color: #ca3078;
+        }
+
+        /* Submit Button */
+        .form-group button {
+            background-color: #ca3078;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1em;
+            width: 100%;
+        }
+
+        .form-group button:hover {
+            background-color: #b42b68;
+        }
+        .shadow-img {
+            box-shadow: 10px 10px 20px #ee1e5c;
+        }
+
+        /* Footer styles */
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: #333;
+            color: white;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <nav>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="sign-in.html">Sign In</a></li>
+                <li><a href="sign-up.html">Sign Up</a></li>
+                <li><a href="feedback.html">Feedback</a></li>
+            </ul>
+        </nav>
+    </header>
+    <form action="submit_feedback.php" method="POST">
+    <!--<div class="image">
+        <img src="feed.jpg" alt="feed Image" height="200" width="200" class="shadow-img">
+    </div>-->
+    <!-- Feedback Form Section -->
+    <section class="feedback-section">
+        <h1>We Value Your Feedback</h1>
+        <p>Help us improve by providing your feedback.</p>
+
+        <form id="feedbackForm">
+            <div class="form-group">
+                <label for="name">Name:</label>
+                <input type="text" id="name" name="name" placeholder="Your Name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="message">Your Feedback:</label>
+                <textarea id="message" name="message" rows="4" placeholder="Enter your feedback here" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="rating" id="rating" name="rating">Rate Us:</label>
+                <div class="rating">
+                    <input type="radio" id="star1" name="rating" value="1" required>
+                    <label for="star1">★</label>
+                    <input type="radio" id="star2" name="rating" value="2">
+                    <label for="star2">★</label>
+                    <input type="radio" id="star3" name="rating" value="3">
+                    <label for="star3">★</label>
+                    <input type="radio" id="star4" name="rating" value="4">
+                    <label for="star4">★</label>
+                    <input type="radio" id="star5" name="rating" value="5">
+                    <label for="star5">★</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <button type="submit">Submit Feedback</button>
+            </div>
+         
+        </form>
+    
+    </section>
+    
+    <!-- Footer -->
+    <footer>
+        <p>© 2024. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // Form submit handler
+        document.getElementById('feedbackForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert("Thank you for your feedback!");
+            // Reset the form after submission
+            document.getElementById('feedbackForm').reset();
+        });
+    </script>
+
+</form>
+</body>
+</html>

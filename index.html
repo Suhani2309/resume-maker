@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Builder - Home</title>
+    <link rel="stylesheet" href="styles.css">
+   <script>
+    function checkSignUpAndRedirect() {
+        const email = localStorage.getItem("email");
+        const isLoggedIn = localStorage.getItem("isLoggedIn");
+
+        if (!email) {
+            // If the user is not signed up, redirect to sign up page
+            location.href = 'sign-up.html';
+        } else if (!isLoggedIn) {
+            // If signed up but not signed in, redirect to sign in page
+            location.href = 'sign-in.html';
+        } else {
+            // If signed in, redirect to resume form
+            location.href = 'temp.html';
+        }
+    }
+</script>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <nav>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="sign-in.html">Sign In</a></li>
+                <li><a href="sign-up.html">Sign Up</a></li>
+                <li><a href="feedback.html">Feedback</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Homepage -->
+    <section class="homepage">
+        <div class="content">
+            <h1>Resume Builder</h1>
+             <h2>Create Your Resume with Ease</h2></br>
+            <p>Pick a template, fill in your details, and generate your professional resume in no time!</p>
+            <button id="createResumeBtn" onclick="checkSignUpAndRedirect()">Create Resume</button>
+        </div>
+        <div class="image">
+            <img src="image.jpg" alt="Resume Image" height="500" width="500" class="shadow-img">
+        </div>
+  
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2024. All Rights Reserved.</p>
+       
+    </footer>
+
+    <script src="scripts.js"></script>
+</body>
+</html>

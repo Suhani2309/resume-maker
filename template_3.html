@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Builder</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.2/html2pdf.bundle.js"></script>
+    <style>
+        body {
+            display: flex;
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            height: 100vh;
+            background-color: #1a1a1a;
+            color: white;
+        }
+        .form-container, .preview-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .form-container {
+            background-color: #1a1a1a;
+        }
+        .form-container label, .form-container input, .form-container textarea {
+            display: block;
+            margin-top: 10px;
+            width: 100%;
+        }
+        .form-container input, .form-container textarea {
+            padding: 8px;
+            border: none;
+            border-radius: 4px;
+            margin-top: 5px;
+        }
+        .preview-container {
+            border-left: 2px solid #ddd;
+            background-color: #fff;
+            color: rgb(155, 44, 44);
+            padding: 20px;
+        }
+        .resume {
+            display: flex;
+            justify-content: space-between;
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 40px;
+            background-color: #fff;
+            box-shadow: 0 4px 10px rgb(88, 80, 80);
+            border-radius: 12px;
+            position: relative;
+        }
+        .left-column {
+            width: 45%;
+            background-color: #726e6e;  
+            color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .left-column img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin-bottom: 20px;
+            object-fit: cover;
+        }
+        .left-column h2 {
+            font-size: 26px;
+            margin-top: 10px;
+        }
+        .left-column p {
+            font-size: 14px;
+            color: #bbb;
+            margin: 10px 0;
+        }
+        .left-column .contact-info p {
+            margin: 10px 0;
+        }
+        .left-column .contact-info a {
+            color: #ca3078;
+            text-decoration: none;
+        }
+        .left-column .contact-info a:hover {
+            text-decoration: underline;
+        }
+        .right-column {
+            width: 50%;
+            padding-left: 30px;
+        }
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #181114;
+            margin-top: 30px;
+        }
+        .section-content {
+            font-size: 14px;
+            color: #555;
+            margin-top: 10px;
+        }
+        .divider {
+            margin-top: 30px;
+            border-top: 2px solid #f0f0f0;
+        }
+        .upload-btn {
+            background-color: #ca3078;
+            color: white;
+            padding: 14px 28px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .upload-btn:hover {
+            background-color: #d63c8e;
+        }
+        .add-btn {
+            background-color: #ca3078;
+            color: white;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+        }
+        .add-btn:hover {
+            background-color: #d63c8e;
+        }
+        #generatePdfBtn {
+            background-color: #ca3078;
+            color: white;
+            padding: 14px 28px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+        }
+        #generatePdfBtn:hover {
+            background-color: #d63c8e;
+        }
+        /* Styling for hobbies and languages */
+        .hobbies-languages {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            color: #0c0a0a; /* Lighter color for better readability */
+        }
+        /* Align hobbies and languages to the left side */
+        .left-column .hobbies-languages {
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="form-container">
+        <h1>Resume Builder</h1>
+        <form id="resumeForm">
+            <label for="name">Full Name:</label>
+            <input type="text" id="name" name="name" oninput="updatePreview()">
+
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" oninput="updatePreview()">
+
+            <label for="phone">Phone:</label>
+            <input type="tel" id="phone" name="phone" oninput="updatePreview()">
+
+            <label for="address">Address:</label>
+            <input type="text" id="address" name="address" oninput="updatePreview()">
+
+            <label for="summary">Professional Summary:</label>
+            <textarea id="summary" name="summary" rows="4" oninput="updatePreview()"></textarea>
+
+            <label for="achievements">Achievements:</label>
+            <textarea id="achievements" name="achievements" rows="4" oninput="updatePreview()"></textarea>
+
+            <div id="educationSection">
+                <h3>Education</h3>
+                <div class="education-entry">
+                    <label>Degree:</label>
+                    <input type="text" name="degree[]" oninput="updatePreview()">
+                    <label>School/University:</label>
+                    <input type="text" name="school[]" oninput="updatePreview()">
+                    <label>Dates Attended:</label>
+                    <input type="text" name="edu-dates[]" oninput="updatePreview()">
+                </div>
+            </div>
+            <button type="button" class="add-btn" onclick="addEducation()">Add Education</button>
+
+            <div id="projectSection">
+                <h3>Projects</h3>
+                <div class="project-entry">
+                    <label>Project Title:</label>
+                    <input type="text" name="project[]" oninput="updatePreview()">
+                    <label>Project Description:</label>
+                    <textarea name="project-desc[]" rows="3" oninput="updatePreview()"></textarea>
+                  
+                </div>
+            </div>
+            <button type="button" class="add-btn" onclick="addProject()">Add Project</button>
+
+            <label for="skills">Skills:</label>
+            <input type="text" id="skills" name="skills" oninput="updatePreview()" placeholder="Separate skills with commas">
+
+            <label for="hobbies">Hobbies:</label>
+            <input type="text" id="hobbies" name="hobbies" oninput="updatePreview()">
+
+            <label for="languages">Languages:</label>
+            <input type="text" id="languages" name="languages" oninput="updatePreview()">
+
+            <label for="honors">Honors:</label>
+            <input type="text" id="honors" name="honors" oninput="updatePreview()">
+
+            <label for="profilePicture">Profile Picture:</label>
+            <input type="file" id="profilePicture" name="profilePicture" accept="image/*" onchange="updatePreview()">
+        </form>
+        <button type="button" id="generatePdfBtn">Generate PDF</button>
+    </div>
+
+    <div class="preview-container">
+        <h2>Live Preview</h2>
+        <div id="preview">
+            
+        </div>
+    </div>
+
+    <script>
+        function updatePreview() {
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const address = document.getElementById('address').value;
+            const summary = document.getElementById('summary').value;
+            const achievements = document.getElementById('achievements').value;
+
+            const educationEntries = Array.from(document.querySelectorAll('.education-entry')).map(entry => {
+                return {
+                    degree: entry.querySelector('[name="degree[]"]').value,
+                    school: entry.querySelector('[name="school[]"]').value,
+                    dates: entry.querySelector('[name="edu-dates[]"]').value
+                };
+            });
+                    const projectEntries = Array.from(document.querySelectorAll('.project-entry')).map(entry => {
+                return {
+                    title: entry.querySelector('[name="project[]"]').value,
+                    description: entry.querySelector('[name="project-desc[]"]').value
+                };
+            });
+
+            const skills = document.getElementById('skills').value;
+            const hobbies = document.getElementById('hobbies').value.replace(/,/g, '\n');
+            const languages = document.getElementById('languages').value.replace(/,/g, '\n');
+            const honors = document.getElementById('honors').value;
+
+            const profilePicture = document.getElementById('profilePicture').files[0];
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const previewContainer = document.getElementById('preview');
+                previewContainer.innerHTML = `
+                    <div class="resume">
+                        <div class="left-column">
+                            <img src="${e.target.result}" alt="Profile Picture">
+                            <h2>${name}</h2>
+                            <p>${email}</p>
+                            <p>${phone}</p>
+                            <p>${address}</p>
+                            <div class="hobbies-languages"><strong>Hobbies:</strong><br>${hobbies}</div>
+                            <div class="hobbies-languages"><strong>Languages:</strong><br>${languages}</div>
+                        </div>
+                        <div class="right-column">
+                            <div class="section-title">Professional Summary</div>
+                            <div class="section-content">${summary}</div>
+
+                            <div class="section-title">Achievements</div>
+                            <div class="section-content">${achievements}</div>
+
+                            <div class="section-title">Projects</div>
+                            <div class="section-content">
+                                ${projectEntries.map(project => `
+                                    <strong>${project.title}</strong><br>
+                                    ${project.description}<br><br>
+                                `).join('')}
+                            </div>
+
+                            <div class="section-title">Education</div>
+                            <div class="section-content">
+                                ${educationEntries.map(edu => `
+                                    <strong>${edu.degree}</strong><br>
+                                    ${edu.school}<br>
+                                    ${edu.dates}<br><br>
+                                `).join('')}
+                            </div>
+
+                            <div class="section-title">Skills</div>
+                            <div class="section-content">${skills}</div>
+
+                            <div class="section-title">Honors</div>
+                            <div class="section-content">${honors}</div>
+                        </div>
+                    </div>
+                `;
+            };
+            if (profilePicture) {
+                reader.readAsDataURL(profilePicture);
+            } else {
+                const previewContainer = document.getElementById('preview');
+                previewContainer.innerHTML = `
+                    <div class="resume">
+                        <div class="left-column">
+                            <img src="https://via.placeholder.com/120" alt="Profile Picture">
+                            <h2>${name}</h2>
+                            <p>${email}</p>
+                            <p>${phone}</p>
+                            <p>${address}</p>
+                            <div class="hobbies-languages"><strong>Hobbies:</strong><br>${hobbies}</div>
+                            <div class="hobbies-languages"><strong>Languages:</strong><br>${languages}</div>
+                        </div>
+                        <div class="right-column">
+                            <div class="section-title">Professional Summary</div>
+                            <div class="section-content">${summary}</div>
+
+                            <div class="section-title">Achievements</div>
+                            <div class="section-content">${achievements}</div>
+
+                            <div class="section-title">Projects</div>
+                            <div class="section-content">
+                                ${projectEntries.map(project => `
+                                    <strong>${project.title}</strong><br>
+                                    ${project.description}<br><br>
+                                `).join('')}
+                            </div>
+
+                            <div class="section-title">Education</div>
+                            <div class="section-content">
+                                ${educationEntries.map(edu => `
+                                    <strong>${edu.degree}</strong><br>
+                                    ${edu.school}<br>
+                                    ${edu.dates}<br><br>
+                                `).join('')}
+                            </div>
+
+                            <div class="section-title">Skills</div>
+                            <div class="section-content">${skills}</div>
+
+                            <div class="section-title">Honors</div>
+                            <div class="section-content">${honors}</div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function addEducation() {
+            const educationSection = document.getElementById('educationSection');
+            const newEducation = document.createElement('div');
+            newEducation.classList.add('education-entry');
+            newEducation.innerHTML = `
+                <label>Degree:</label>
+                <input type="text" name="degree[]" oninput="updatePreview()">
+                <label>School/University:</label>
+                <input type="text" name="school[]" oninput="updatePreview()">
+                <label>Dates Attended:</label>
+                <input type="text" name="edu-dates[]" oninput="updatePreview()">
+            `;
+            educationSection.appendChild(newEducation);
+        }
+
+        function addProject() {
+            const projectSection = document.getElementById('projectSection');
+            const newProject = document.createElement('div');
+            newProject.classList.add('project-entry');
+            newProject.innerHTML = `
+                <label>Project Title:</label>
+                <input type="text" name="project[]" oninput="updatePreview()">
+                <label>Project Description:</label>
+                <textarea name="project-desc[]" rows="3" oninput="updatePreview()"></textarea>
+                <label>Upload Certificate:</label>
+                <input type="file" name="project-cert[]">
+            `;
+            projectSection.appendChild(newProject);
+        }
+
+        document.getElementById('generatePdfBtn').addEventListener('click', function () {
+            const element = document.getElementById('preview');
+            const opt = {
+                margin:       1,
+                filename:     'resume.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 4 },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf(element, opt);
+        });
+    </script>
+
+</body>
+</html>
+        

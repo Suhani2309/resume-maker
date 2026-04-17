@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Builder</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        /* Your CSS styles */
+        body {
+            display: flex;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            height: 100vh;
+            background-color: #1a1a1a;
+            color: white;
+        }
+        .form-container, .preview-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .form-container {
+            background-color: #1a1a1a;
+        }
+        .form-container label, .form-container input, .form-container textarea {
+            display: block;
+            margin-top: 10px;
+            width: 100%;
+        }
+        .form-container input, .form-container textarea {
+            padding: 8px;
+            border: none;
+            border-radius: 4px;
+            margin-top: 5px;
+        }
+        .preview-container {
+            border-left: 2px solid #ddd;
+            background-color: #fff;
+            color: black;
+            padding: 20px;
+        }
+        .preview-header {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+        .preview-section {
+            margin-top: 15px;
+        }
+        .preview-section h3 {
+            font-size: 18px;
+            color: #ca3078;
+        }
+        .preview-text {
+            font-size: 14px;
+            color: #555;
+        }
+
+        button {
+            padding: 15px 25px;
+            font-size: 18px;
+            background-color: #b92067;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 30px;
+            width: 100%;
+        }
+
+        button:hover {
+            background-color:  #881148;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h1>Resume Builder</h1>
+        <form id="resumeForm">
+            <label for="name">Full Name:</label>
+            <input type="text" id="name" name="name" oninput="updatePreview()">
+
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" oninput="updatePreview()">
+
+            <label for="phone">Phone:</label>
+            <input type="tel" id="phone" name="phone" oninput="updatePreview()">
+
+            <label for="address">Address:</label>
+            <input type="text" id="address" name="address" oninput="updatePreview()">
+
+            <label for="summary">Professional Summary:</label>
+            <textarea id="summary" name="summary" rows="4" oninput="updatePreview()"></textarea>
+
+            <label for="achievements">Achievements:</label>
+            <textarea id="achievements" name="achievements" rows="4" oninput="updatePreview()"></textarea>
+
+            <!-- Dynamic Education Section -->
+            <div id="educationSection">
+                <h3>Education</h3>
+                <div class="education-entry">
+                    <label>Degree:</label>
+                    <input type="text" name="degree[]" oninput="updatePreview()">
+                    <label>School/University:</label>
+                    <input type="text" name="school[]" oninput="updatePreview()">
+                    <label>Dates Attended:</label>
+                    <input type="text" name="edu-dates[]" oninput="updatePreview()">
+                </div>
+            </div>
+            <button type="button" onclick="addEducation()">Add Education</button>
+
+            <!-- Dynamic Project Section -->
+            <div id="projectSection">
+                <h3>Projects</h3>
+                <div class="project-entry">
+                    <label>Project Title:</label>
+                    <input type="text" name="project[]" oninput="updatePreview()">
+                    <label>Project Description:</label>
+                    <textarea name="project-desc[]" rows="3" oninput="updatePreview()"></textarea>
+                    <label>Upload Certificate:</label>
+                    <input type="file" name="project-cert[]">
+                </div>
+            </div>
+            <button type="button" onclick="addProject()">Add Project</button>
+
+            <label for="skills">Skills:</label>
+            <input type="text" id="skills" name="skills" oninput="updatePreview()" placeholder="Separate skills with commas">
+
+            <label for="hobbies">Hobbies:</label>
+            <input type="text" id="hobbies" name="hobbies" oninput="updatePreview()">
+
+            <label for="languages">Languages:</label>
+            <input type="text" id="languages" name="languages" oninput="updatePreview()">
+
+            <label for="honors">Honors:</label>
+            <input type="text" id="honors" name="honors" oninput="updatePreview()">
+        </form>
+        <button type="button" id="generatePdfBtn">Generate PDF</button>
+    </div>
+
+    <div class="preview-container">
+        <h2>Live Preview</h2>
+        <div id="preview">
+            <!-- Live preview content will be inserted here -->
+        </div>
+    </div>
+
+    <script>
+        function updatePreview() {
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const address = document.getElementById('address').value;
+            const summary = document.getElementById('summary').value;
+            const achievements = document.getElementById('achievements').value;
+
+            const educationEntries = Array.from(document.querySelectorAll('.education-entry')).map(entry => {
+                return {
+                    degree: entry.querySelector('[name="degree[]"]').value,
+                    school: entry.querySelector('[name="school[]"]').value,
+                    dates: entry.querySelector('[name="edu-dates[]"]').value
+                };
+            });
+
+            const projectEntries = Array.from(document.querySelectorAll('.project-entry')).map(entry => {
+                return {
+                    title: entry.querySelector('[name="project[]"]').value,
+                    description: entry.querySelector('[name="project-desc[]"]').value
+                };
+            });
+
+            const skills = document.getElementById('skills').value;
+            const hobbies = document.getElementById('hobbies').value;
+            const languages = document.getElementById('languages').value;
+            const honors = document.getElementById('honors').value;
+
+            let templateHTML = `
+                <div class="preview-header">${name}</div>
+                <div>${email} | ${phone} | ${address}</div>
+                <div class="preview-section">
+                    <h3>Professional Summary</h3>
+                    <p class="preview-text">${summary}</p>
+                </div>
+                <div class="preview-section">
+                    <h3>Achievements</h3>
+                    <p class="preview-text">${achievements}</p>
+                </div>
+                <div class="preview-section">
+                    <h3>Education</h3>
+            `;
+            educationEntries.forEach(entry => {
+                templateHTML += `
+                    <p class="preview-text"><strong>Degree:</strong> ${entry.degree}</p>
+                    <p class="preview-text"><strong>School:</strong> ${entry.school}</p>
+                    <p class="preview-text"><strong>Dates Attended:</strong> ${entry.dates}</p>
+                `;
+            });
+
+            templateHTML += `
+                </div>
+                <div class="preview-section">
+                    <h3>Projects</h3>
+            `;
+            projectEntries.forEach(entry => {
+                templateHTML += `
+                    <p class="preview-text"><strong>Title:</strong> ${entry.title}</p>
+                    <p class="preview-text"><strong>Description:</strong> ${entry.description}</p>
+                `;
+            });
+
+            templateHTML += `
+                </div>
+                <div class="preview-section">
+                    <h3>Skills</h3>
+                    <p class="preview-text">${skills.split(',').join(', ')}</p>
+                </div>
+                <div class="preview-section">
+                    <h3>Hobbies</h3>
+                    <p class="preview-text">${hobbies}</p>
+                </div>
+                <div class="preview-section">
+                    <h3>Languages</h3>
+                    <p class="preview-text">${languages}</p>
+                </div>
+                <div class="preview-section">
+                    <h3>Honors</h3>
+                    <p class="preview-text">${honors}</p>
+                </div>
+            `;
+            document.getElementById('preview').innerHTML = templateHTML;
+        }
+
+        function addEducation() {
+            const educationSection = document.getElementById('educationSection');
+            const newEducationEntry = document.createElement('div');
+            newEducationEntry.classList.add('education-entry');
+            newEducationEntry.innerHTML = `
+                <label>Degree:</label>
+                <input type="text" name="degree[]">
+                <label>School/University:</label>
+                <input type="text" name="school[]">
+                <label>Dates Attended:</label>
+                <input type="text" name="edu-dates[]">
+            `;
+            educationSection.appendChild(newEducationEntry);
+        }
+
+        function addProject() {
+            const projectSection = document.getElementById('projectSection');
+            const newProjectEntry = document.createElement('div');
+            newProjectEntry.classList.add('project-entry');
+            newProjectEntry.innerHTML = `
+                <label>Project Title:</label>
+                <input type="text" name="project[]">
+                <label>Project Description:</label>
+                <textarea name="project-desc[]" rows="3"></textarea>
+                <label>Upload Certificate:</label>
+                <input type="file" name="project-cert[]">
+            `;
+            projectSection.appendChild(newProjectEntry);
+        }
+       label for="profilePicture">Upload Profile Picture:</label>
+            <input type="file" id="profilePicture" name="profilePicture" accept="image/*" onchange="previewImage(event)">
+
+<script>
+function previewImage(event) {
+    const file = event.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            // Add the uploaded image to the live preview
+            const preview = document.getElementById('preview');
+            const existingImage = document.getElementById('previewProfilePicture');
+            if (existingImage) {
+                existingImage.src = e.target.result;
+            } else {
+                const img = document.createElement('img');
+                img.id = 'previewProfilePicture';
+                img.src = e.target.result;
+                img.style.float = 'left';
+                img.style.marginRight = '20px';
+                img.style.width = '100px';
+                img.style.height = '100px';
+                img.style.borderRadius = '50%';
+                preview.insertBefore(img, preview.firstChild);
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+document.getElementById('generatePdfBtn').addEventListener('click', function () {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    const name = document.getElementById('name').value;
+    const email = document.getElementById('email').value;
+    const phone = document.getElementById('phone').value;
+    const address = document.getElementById('address').value;
+    const summary = document.getElementById('summary').value;
+    const achievements = document.getElementById('achievements').value;
+
+    const educationEntries = Array.from(document.querySelectorAll('.education-entry')).map(entry => {
+        return {
+            degree: entry.querySelector('[name="degree[]"]').value,
+            school: entry.querySelector('[name="school[]"]').value,
+            dates: entry.querySelector('[name="edu-dates[]"]').value
+        };
+    });
+
+    const projectEntries = Array.from(document.querySelectorAll('.project-entry')).map(entry => {
+        return {
+            title: entry.querySelector('[name="project[]"]').value,
+            description: entry.querySelector('[name="project-desc[]"]').value
+        };
+    });
+
+    const skills = document.getElementById('skills').value;
+    const hobbies = document.getElementById('hobbies').value;
+    const languages = document.getElementById('languages').value;
+    const honors = document.getElementById('honors').value;
+
+    const profilePicture = document.getElementById('profilePicture').files[0];
+
+    let yPosition = 10;
+
+    // If a profile picture is uploaded, add it to the PDF
+    if (profilePicture) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            const imgData = e.target.result;
+            doc.addImage(imgData, 'JPEG', 10, 10, 30, 30); // Position and size of the image
+            addTextContent();
+        };
+        reader.readAsDataURL(profilePicture);
+    } else {
+        addTextContent();
+    }
+
+    function addTextContent() {
+        // Set title (name) with custom font and color
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(18);
+        doc.setTextColor(202, 48, 120); // Dark pink for title
+        doc.text(name, 50, yPosition); // Adjusted position to the right of the image
+        yPosition += 10;
+
+        // Set personal details (email, phone, address)
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(0, 0, 0); // Black for general text
+        doc.setFontSize(12);
+        doc.text(${email} | ${phone} | ${address}, 50, yPosition); // Adjusted position
+        yPosition += 10;
+
+        // Add the rest of the sections as they were
+        addSections();
+    }
+
+    function addSections() {
+        // Add Professional Summary
+        doc.setTextColor(202, 48, 120); // Dark pink for section title
+        doc.setFontSize(14);
+        doc.text('Professional Summary:', 10, yPosition);
+        yPosition += 10;
+        doc.setTextColor(0, 0, 0); // Black for body text
+        doc.setFontSize(12);
+        doc.text(summary, 10, yPosition);
+        yPosition += 20;
+
+        // Add Achievements
+        doc.setTextColor(202, 48, 120); // Dark pink for section title
+        doc.text('Achievements:', 10, yPosition);
+        yPosition += 10;
+        doc.setTextColor(0, 0, 0); // Black for body text
+        doc.text(achievements, 10, yPosition);
+        yPosition += 20;
+
+        // Add Education Section
+        doc.setTextColor(202, 48, 120); // Dark pink for section title
+        doc.text('Education:', 10, yPosition);
+        educationEntries.forEach(entry => {
+            yPosition += 10;
+            doc.setTextColor(0, 0, 0); // Black for body text
+            doc.text(Degree: ${entry.degree}, 10, yPosition);
+            yPosition += 10;
+            doc.text(School: ${entry.school}, 10, yPosition);
+            yPosition += 10;
+            doc.text(Dates: ${entry.dates}, 10, yPosition);
+            yPosition += 20;
+        });
+
+        // Add other sections (Projects, Skills, etc.)
+        // Save the document
+        doc.save(${name}_Resume.pdf);
+    }
+});
+</script>
+</body>
+</html>
